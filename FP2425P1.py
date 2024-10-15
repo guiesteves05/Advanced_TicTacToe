@@ -322,9 +322,9 @@ def pos_para_elem(tab, tpl):
         return tuplo_elementos
 
 #Verifica se exitem pelo menos k elementos seguidos de num jog num tuplo
-def cont_elem_seguidos(tpl, jog, k):
+def cont_elem_seguidos(tab, tpl, jog, k):
         cont = 0
-        for elem in pos_para_elem(tpl):
+        for elem in pos_para_elem(tab, tpl):
             if elem == jog:
                 cont += 1
                 if cont >= k:
@@ -354,18 +354,18 @@ def verifica_k_linhas(tab, pos, jog, k):
 
     #Verificar para a linha, coluna e diagonais que passam em pos, se existem k elementos seguidos
     linha = obtem_linha(tab, pos)
-    if cont_elem_seguidos(linha, jog, k):
+    if cont_elem_seguidos(tab, linha, jog, k):
         return True
     
     coluna = obtem_coluna(tab, pos)
-    if cont_elem_seguidos(coluna, jog, k):
+    if cont_elem_seguidos(tab, coluna, jog, k):
         return True
     
     diagonal, antidiagonal = obtem_diagonais(tab, pos)
-    if cont_elem_seguidos(diagonal, jog, k):
+    if cont_elem_seguidos(tab, diagonal, jog, k):
         return True
     
-    if cont_elem_seguidos(antidiagonal, jog, k):
+    if cont_elem_seguidos(tab, antidiagonal, jog, k):
         return True
     
     return False
@@ -598,3 +598,5 @@ def jogo_mnk(cfg, jog, lvl):
     else:
         print('EMPATE')
         return 0
+
+#jogo_mnk((3,3,3), 1, 'dificil')
