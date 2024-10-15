@@ -7,17 +7,16 @@
 
 #função que devolve True ou False consoante é um tabuleiro válido ou não
 def eh_tabuleiro(tab):
-    if not 2 <= len(tab) <= 100: 
-        return False
-
     if isinstance(tab, tuple):
+        if not 2 <= len(tab) <= 100: 
+            return False
         for linha in tab:
-            
             if not isinstance(linha, tuple):
+                return False
+            if not 2 <= len(linha) <= 100: 
                 return False
             if len(linha) != len(tab[0]):
                     return False
-            
             for elem in linha:
                 if not isinstance(elem, int):
                     return False
@@ -25,12 +24,14 @@ def eh_tabuleiro(tab):
                     return False
     else:
         return False
-    
+
     return True
 
 #função que devolve True ou False consoante o int corresponde a uma posição num tabuleiro
 def eh_posicao(pos):
-    return isinstance(pos, int) and 1 <= pos <= 100**2
+    if isinstance(pos, int) and 1 <= pos <= 100*100:
+        return True
+    return False
 
 #recebe um tabuleiro e devolve um tuplo formado pelo numero de linhas m e colunas n do tabuleiro
 def obtem_dimensao(tab):
@@ -158,13 +159,14 @@ def eh_posicao_valida(tab, pos):
     
     num_linhas = len(tab)
     num_colunas = len(tab[0]) 
-
-    return (1 <= pos <= num_linhas * num_colunas)
+    if not 1 <= pos <= (num_linhas * num_colunas):
+        return False
+    return True
 
 #Recebe um tabuleiro e uma posição do tabuleiro,
 # e devolve True se a posição corresponde a uma posição livre, e False caso contrário. Erro para argumentos inválidos
 def eh_posicao_livre(tab, pos):
-    if not eh_posicao_valida(tab, pos):
+    if not eh_posicao_valida(tab, pos) or not eh_tabuleiro(tab):
         raise ValueError('eh_posicao_livre: argumentos invalidos')
     
     return obtem_valor(tab, pos) == 0
@@ -188,7 +190,7 @@ def obtem_posicoes_livres(tab):
 #  1 -> pedras pretas; -1 -> pedras brancas
 #e devolve o tuplo com todas as posições do tabuleiro ocupadas por pedras do jogador, ordenadas crescenemente.
 def obtem_posicoes_jogador(tab, jog):
-    if eh_tabuleiro(tab) is False:
+    if not eh_tabuleiro(tab):
         raise ValueError('obtem_posicoes_jogador: argumentos invalidos')
     if jog != 1 and jog != -1:
         raise ValueError('obtem_posicoes_jogador: argumentos invalidos')
@@ -203,9 +205,7 @@ def obtem_posicoes_jogador(tab, jog):
     return pos_jogador
 
 def obtem_posicoes_adjacentes(tab, pos):
-    if eh_tabuleiro(tab) is False:
-        raise ValueError('obtem_posicoes_adjacentes: argumentos invalidos')
-    if eh_posicao_valida(tab, pos) is False:
+    if not eh_tabuleiro(tab) or not eh_posicao_valida(tab, pos):
         raise ValueError('obtem_posicoes_adjacentes: argumentos invalidos')
     
     pos_adjacentes = ()
@@ -308,6 +308,32 @@ def marca_posicao(tab, pos, jog):
 
     return tab
 
+#Converte um tuplo com posições de um tab para um tuplo 
+    # com os respetivos elementos que ocupam as posições
+def pos_para_elem(tab, tpl):
+        num_colunas = len(tab[0]) 
+        tuplo_elementos = ()
+        for pos in tpl:
+            linha_index = (pos - 1) // num_colunas
+            coluna_index = (pos - 1) % num_colunas
+            
+            tuplo_elementos = tuplo_elementos + (tab[linha_index][coluna_index],)
+
+        return tuplo_elementos
+
+#Verifica se exitem pelo menos k elementos seguidos de num jog num tuplo
+def cont_elem_seguidos(tpl, jog, k):
+        cont = 0
+        for elem in pos_para_elem(tpl):
+            if elem == jog:
+                cont += 1
+                if cont >= k:
+                    return True
+            else:
+                cont = 0
+
+        return False
+
 #Verifica se existem k valores seguidos do jog nas linhas, colunas e diagonais em a pos fornecida se encontra
 def verifica_k_linhas(tab, pos, jog, k):
     if not eh_tabuleiro(tab):
@@ -320,37 +346,11 @@ def verifica_k_linhas(tab, pos, jog, k):
 
     if jog != 1 and jog != -1:
         raise ValueError('verifica_k_linhas: argumentos invalidos')
-    if not isinstance(k, int) or not 0 <= k <= num_linhas * num_colunas:
+    if not isinstance(k, int) or not 1 <= k <= num_linhas * num_colunas:
         raise ValueError("verifica_k_linhas: argumentos invalidos")
     
     if obtem_valor(tab, pos) != jog:
         return False
-
-    #Converte um tuplo com posições de um tab para um tuplo 
-    # com os respetivos elementos que ocupam as posições
-    def pos_para_elem(tpl):
-        tuplo_elementos = ()
-        for pos in tpl:
-            linha_index = (pos - 1) // num_colunas
-            coluna_index = (pos - 1) % num_colunas
-            
-            tuplo_elementos = tuplo_elementos + (tab[linha_index][coluna_index],)
-
-        return tuplo_elementos
-    
-    #Verifica se exitem pelo menos k elementos seguidos de num jog num tuplo
-    def cont_elem_seguidos(tpl, jog, k):
-        cont = 0
-        for elem in pos_para_elem(tpl):
-            if elem == jog:
-                cont += 1
-                if cont >= k:
-                    return True
-            else:
-                cont = 0
-
-        return False
-
 
     #Verificar para a linha, coluna e diagonais que passam em pos, se existem k elementos seguidos
     linha = obtem_linha(tab, pos)
@@ -369,8 +369,6 @@ def verifica_k_linhas(tab, pos, jog, k):
         return True
     
     return False
-
-
 
 #2.3
 
@@ -524,31 +522,28 @@ def nivel_dificil(tab, jog, k):
 #Recebe um tab, um jog, um k e um nivel de dificuldade, e escolhe uma posicao vazia do tab automaticamento.
 #O seu modo de escolha depende do nível de dificuldade escolhido
 def escolhe_posicao_auto(tab, jog, k, lvl):
+    if not eh_tabuleiro(tab):
+        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
     if eh_fim_jogo(tab, k):
         raise ValueError('escolhe_posicao_auto: argumentos invalidos')
     if jog != 1 and jog != -1:
         raise ValueError('escolhe_posicao_auto: argumentos invalidos')
-    if not 1 < k <= 100:
+    if not 1 <= k <= 100:
         raise ValueError('escolhe_posicao_auto: argumentos invalidos')
     if lvl != 'facil' and lvl != 'normal' and lvl != 'dificil':
         raise ValueError('escolhe_posicao_auto: argumentos invalidos')
 
     if lvl == 'facil':
-        
         return nivel_facil(tab, jog, k)
-            
-        
+             
     if lvl == 'normal':
-
         return nivel_normal(tab, jog, k)
 
     if lvl == 'dificil':
-
         return nivel_dificil(tab, jog, k)
 
 #Funcao final que executa o jogo, usando as funcoes anteriores
 def jogo_mnk(cfg, jog, lvl):
-
 
     m = cfg[0]
     n = cfg[1]
@@ -603,4 +598,3 @@ def jogo_mnk(cfg, jog, lvl):
     else:
         print('EMPATE')
         return 0
-
