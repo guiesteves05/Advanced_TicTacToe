@@ -599,4 +599,4 @@ def jogo_mnk(cfg, jog, lvl):
         print('EMPATE')
         return 0
 
-#jogo_mnk((3,3,3), 1, 'dificil')
+jogo_mnk((3,3,3), 1, 'dificil')
