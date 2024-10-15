@@ -166,7 +166,7 @@ def eh_posicao_valida(tab, pos):
 #Recebe um tabuleiro e uma posição do tabuleiro,
 # e devolve True se a posição corresponde a uma posição livre, e False caso contrário. Erro para argumentos inválidos
 def eh_posicao_livre(tab, pos):
-    if not eh_posicao_valida(tab, pos) or not eh_tabuleiro(tab):
+    if not eh_tabuleiro(tab) or not eh_posicao(pos) or not eh_posicao_valida(tab, pos):
         raise ValueError('eh_posicao_livre: argumentos invalidos')
     
     return obtem_valor(tab, pos) == 0
@@ -205,7 +205,7 @@ def obtem_posicoes_jogador(tab, jog):
     return pos_jogador
 
 def obtem_posicoes_adjacentes(tab, pos):
-    if not eh_tabuleiro(tab) or not eh_posicao_valida(tab, pos):
+    if not eh_tabuleiro(tab) or not eh_posicao(pos) or not eh_posicao_valida(tab, pos):
         raise ValueError('obtem_posicoes_adjacentes: argumentos invalidos')
     
     pos_adjacentes = ()
@@ -248,7 +248,7 @@ def ordena_posicoes_tabuleiro(tab, tup):
         raise ValueError('ordena_posicoes_tabuleiro: argumentos invalidos')
     if tup:
         for pos in tup:    
-            if not eh_posicao_valida(tab, pos):
+            if not eh_posicao(pos) or not eh_posicao_valida(tab, pos):
                 raise ValueError('ordena_posicoes_tabuleiro: argumentos invalidos')
     
     num_linhas = len(tab)
@@ -289,7 +289,7 @@ def ordena_posicoes_tabuleiro(tab, tup):
 
 #Marca a posição fornecida com a peca do jogador em questão
 def marca_posicao(tab, pos, jog):
-    if not eh_tabuleiro(tab):
+    if not eh_tabuleiro(tab) or not eh_posicao(pos):
         raise ValueError('marca_posicao: argumentos invalidos')
     if not eh_posicao_valida(tab, pos) or not eh_posicao_livre(tab, pos):
         raise ValueError('marca_posicao: argumentos invalidos')
@@ -336,7 +336,7 @@ def cont_elem_seguidos(tab, tpl, jog, k):
 
 #Verifica se existem k valores seguidos do jog nas linhas, colunas e diagonais em a pos fornecida se encontra
 def verifica_k_linhas(tab, pos, jog, k):
-    if not eh_tabuleiro(tab):
+    if not eh_tabuleiro(tab) or not eh_posicao(pos):
         raise ValueError('verifica_k_linhas: argumentos invalidos')
     if not eh_posicao_valida(tab, pos):
         raise ValueError('verifica_k_linhas: argumentos invalidos')
@@ -599,4 +599,4 @@ def jogo_mnk(cfg, jog, lvl):
         print('EMPATE')
         return 0
 
-#jogo_mnk((3,3,3), 1, 'dificil')
+
