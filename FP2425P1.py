@@ -419,20 +419,15 @@ def jog_eh_vencedor(tab, jog, k):
         
     return False
 
-#Recebe um tab, um jog, um k e um nivel de dificuldade, e escolhe uma posicao vazia do tab automaticamento.
-#O seu modo de escolha depende do nível de dificuldade escolhido
-def escolhe_posicao_auto(tab, jog, k, lvl):
-    if eh_fim_jogo(tab, k):
-        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
-    if jog != 1 and jog != -1:
-        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
-    if not 1 < k <= 100:
-        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
-    if lvl != 'facil' and lvl != 'normal' and lvl != 'dificil':
-        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
+#Funcao auxiliar que devolve True se um tab é vazio
+def eh_tab_vazio(tab):
+    num_posicoes = len(tab) * len(tab[0])
 
-    if lvl == 'facil':
-        
+    if len(obtem_posicoes_livres(tab)) == num_posicoes:
+        return True
+
+def nivel_facil(tab, jog, k):
+            
         pos_livres = obtem_posicoes_livres(tab)
         pos_c_adjacente_desordenadas = ()
 
@@ -446,9 +441,8 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
         opcoes_jogada_ordenadas = pos_adjacentes_ordenadas + pos_livres_ordenadas
         
         return opcoes_jogada_ordenadas[0]
-            
-        
-    if lvl == 'normal':
+
+def nivel_normal(tab, jog, k):
 
         pos_livres = obtem_posicoes_livres(tab)
         jogadas = ()
@@ -476,12 +470,13 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
             l -= 1
 
         return jogadas[0]
-    
 
-    if lvl == 'dificil':
-
+def nivel_dificil(tab, jog, k):
         pos_livres = obtem_posicoes_livres(tab)
 
+        if eh_tab_vazio(tab):
+            return 1
+        
         for p in pos_livres:
             if verifica_k_linhas(marca_posicao(tab, p, jog), p, jog, k):
                 return p   
@@ -525,3 +520,87 @@ def escolhe_posicao_auto(tab, jog, k, lvl):
             return ordena_posicoes_tabuleiro(tab, posicoes_empate)[0]
         else:
             return ordena_posicoes_tabuleiro(tab, pos_livres)[0]
+
+#Recebe um tab, um jog, um k e um nivel de dificuldade, e escolhe uma posicao vazia do tab automaticamento.
+#O seu modo de escolha depende do nível de dificuldade escolhido
+def escolhe_posicao_auto(tab, jog, k, lvl):
+    if eh_fim_jogo(tab, k):
+        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
+    if jog != 1 and jog != -1:
+        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
+    if not 1 < k <= 100:
+        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
+    if lvl != 'facil' and lvl != 'normal' and lvl != 'dificil':
+        raise ValueError('escolhe_posicao_auto: argumentos invalidos')
+
+    if lvl == 'facil':
+        
+        return nivel_facil(tab, jog, k)
+            
+        
+    if lvl == 'normal':
+
+        return nivel_normal(tab, jog, k)
+
+    if lvl == 'dificil':
+
+        return nivel_dificil(tab, jog, k)
+
+#Funcao final que executa o jogo, usando as funcoes anteriores
+def jogo_mnk(cfg, jog, lvl):
+
+
+    m = cfg[0]
+    n = cfg[1]
+    k = cfg[2]
+    tab = ()
+    for i in range(1, m+1):
+        linha = []
+        for j in range(1, n+1):
+            linha.append(0)
+        tab = tab + (tuple(linha),)
+    
+
+    print('Bem-vindo ao JOGO MNK.')
+    if jog == 1:
+        print("O jogador joga com 'X'.")
+    if jog == -1:
+        print("O jogador joga com 'O'.")
+
+    print(tabuleiro_para_str(tab))
+
+    while not eh_fim_jogo(tab, k):
+        #Caso o jogador seja as peças pretas (1), comeca ele a jogar
+        if jog == 1:
+            tab = marca_posicao(tab, escolhe_posicao_manual(tab), jog)
+            print(tabuleiro_para_str(tab))
+        #Caso contrario comeca o bot
+        else:
+            print (f'Turno do computador ({lvl}):')
+            tab = marca_posicao(tab, escolhe_posicao_auto(tab, -jog, k, lvl), -jog)
+            print(tabuleiro_para_str(tab))
+        
+        #se o jogo acabar a meio do loop, sair do mesmo
+        if eh_fim_jogo(tab, k):
+            break
+        
+        #jogada seguinte, consoante quem jogou antes
+        if jog == 1:
+            print (f'Turno do computador ({lvl}):')
+            tab = marca_posicao(tab, escolhe_posicao_auto(tab, -jog, k, lvl), -jog)
+            print(tabuleiro_para_str(tab))   
+        else:
+            tab = marca_posicao(tab, escolhe_posicao_manual(tab), jog)
+            print(tabuleiro_para_str(tab))
+            
+    #Dizer o desfecho do jogo para o jogador manual e retorna o jog vencedor
+    if jog_eh_vencedor(tab, jog, k):
+        print('VITORIA')
+        return jog
+    elif jog_eh_vencedor(tab, -jog, k):
+        print('DERROTA')
+        return -jog
+    else:
+        print('EMPATE')
+        return 0
+
