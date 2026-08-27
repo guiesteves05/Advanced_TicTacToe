@@ -1,4 +1,4 @@
-# This is the Python script for your project
+# MNK-Game or "Advanced Tic-Tac-Toe"
 
 # Autor: Guilherme Esteves 
 # Nº IST: 114298
