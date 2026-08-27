@@ -1,6 +1,6 @@
 # Generalized m,n,k Game Engine & AI Bot
 
-A Python CLI implementation of the generalized **$m,n,k$-game** board system, featuring custom grid bounds ($m \times n$), alignment target criteria ($k$), and decision-tree AI strategies. Developed for the *Fundamentals of Programming* coursework at Instituto Superior Técnico. This was my first university project and was crucial to grasp basic concepts of programming and design.
+A Python CLI implementation of the generalized **$m,n,k$-game** board system, featuring custom grid bounds ($m \times n$), alignment target criteria ($k$), and decision-tree AI strategies. Developed for the *Fundamentals of Programming* coursework at Instituto Superior Técnico in 2024. This was my first university project and was crucial to grasp basic concepts of programming and design.
 
 ---
 
